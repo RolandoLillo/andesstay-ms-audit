@@ -11,3 +11,12 @@ target/
 .vscode/
 
 .DS_Store
+
+# Secrets / configuracion local
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*credentials*
+*secret*
