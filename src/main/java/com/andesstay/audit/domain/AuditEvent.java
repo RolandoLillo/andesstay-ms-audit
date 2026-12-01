@@ -27,6 +27,9 @@ public class AuditEvent {
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	private Long id;
 
+	@Column(name = "event_id", unique = true, nullable = true)
+	private String eventId;
+
 	@Column(name = "occurred_at", nullable = false)
 	private Instant occurredAt;
 

@@ -5,6 +5,7 @@ import com.andesstay.audit.event.ReservationEvent;
 import com.andesstay.audit.port.AuditEventStore;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -21,7 +22,14 @@ public class AuditEventIngestionService {
 	public void ingest(ReservationEvent event) {
 		log.info("Recibido evento de reserva: eventId={}, action={}, resourceId={}, actor={}",
 				event.eventId(), event.action(), event.resourceId(), event.actor());
+		String eventId = event.eventId();
+		boolean hasEventId = eventId != null && !eventId.isBlank();
+		if (hasEventId && auditEventStore.existsByEventId(eventId)) {
+			log.info("Evento de auditoría duplicado descartado: eventId={}", eventId);
+			return;
+		}
 		AuditEvent auditEvent = AuditEvent.builder()
+				.eventId(hasEventId ? eventId : null)
 				.occurredAt(event.occurredAt())
 				.actor(event.actor())
 				.action(event.action())
@@ -31,7 +39,15 @@ public class AuditEventIngestionService {
 				.severity("INFO")
 				.status("RESOLVED")
 				.build();
-		auditEventStore.save(auditEvent);
+		try {
+			auditEventStore.save(auditEvent);
+		} catch (DataIntegrityViolationException ex) {
+			if (hasEventId && auditEventStore.existsByEventId(eventId)) {
+				log.info("Evento de auditoría duplicado descartado tras conflicto concurrente: eventId={}", eventId);
+				return;
+			}
+			throw ex;
+		}
 		log.info("Registro de auditoría persistido para resourceId={} con action={}",
 				event.resourceId(), event.action());
 	}

@@ -12,6 +12,8 @@ import java.util.List;
 
 public interface AuditEventRepository extends JpaRepository<AuditEvent, Long> {
 
+	boolean existsByEventId(String eventId);
+
 	List<AuditEvent> findTop50ByOrderByOccurredAtDesc();
 
 	List<AuditEvent> findAllByOrderByOccurredAtDesc(Pageable pageable);
