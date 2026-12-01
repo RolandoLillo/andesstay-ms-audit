@@ -70,7 +70,7 @@ public class KafkaConsumerConfig {
 	public NewTopic reservationsEventsDlt(
 			@Value("${audit.kafka.dlt-topic:reservations.events.DLT}") String dltTopic,
 			@Value("${audit.kafka.dlt-partitions:3}") int partitions,
-			@Value("${audit.kafka.dlt-replicas:1}") int replicas) {
+			@Value("${audit.kafka.dlt-replicas:3}") int replicas) {
 		return TopicBuilder.name(dltTopic)
 				.partitions(partitions)
 				.replicas(replicas)
