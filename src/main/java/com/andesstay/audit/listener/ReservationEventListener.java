@@ -12,7 +12,7 @@ public class ReservationEventListener {
 
 	private final AuditEventIngestionService auditEventIngestionService;
 
-	@KafkaListener(topics = "reservations.events", groupId = "audit-service-group")
+	@KafkaListener(topics = "${audit.kafka.topic:reservations.events}", groupId = "audit-service-group")
 	public void handleReservationEvent(ReservationEvent event) {
 		auditEventIngestionService.ingest(event);
 	}
